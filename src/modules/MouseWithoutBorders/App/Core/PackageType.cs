@@ -42,6 +42,21 @@ internal enum PackageType // : int
     ClipboardAsk = 78,
     ClipboardPush = 79,
 
+    // PoC: protocol version / connection capabilities negotiation - see
+    // doc/specs/mwb-protocol-version.md. Values must stay below 128 (values with the 0x80
+    // bit set are treated as Matrix packages).
+
+    // Protocol version 2: a chunk of a MessagePack MessageEnvelope (see ExtendedMessaging). Every
+    // version 2 message (ConnectionCapabilities, Mouse Jump tunnel data, ...) travels as one of
+    // these, so no further package types should be needed. Extended package (see ExtendedPackage):
+    // only ever sent on sockets whose remote advertised ProtocolVersion >= 2.
+    ExtendedMessage = 80,
+
+    // The highest extended protocol version this side can parse. Sent on every socket once it's
+    // trusted. Must stay a 32-byte package so older peers - which log it as an invalid package
+    // and ignore it - stay in step with the stream.
+    ProtocolVersion = 81,
+
     NextMachine = 121,
     Keyboard = 122,
     Mouse = 123,

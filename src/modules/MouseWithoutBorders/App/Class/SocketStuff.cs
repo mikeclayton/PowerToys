@@ -91,6 +91,12 @@ namespace MouseWithoutBorders.Class
 
         public IPAddress Address { get; set; }
 
+        /// <summary>
+        /// Gets the PoC protocol version / capabilities negotiated on this socket
+        /// (see doc/specs/remote-jump-connection-info.md).
+        /// </summary>
+        public ConnectionInfo ConnectionInfo { get; } = new();
+
         private Stream encryptedStream;
         private Stream decryptedStream;
         private Stream socketStream;
@@ -482,7 +488,7 @@ namespace MouseWithoutBorders.Class
             return null;
         }
 
-        private static int TcpSendData(TcpSk tcp, byte[] bytes)
+        private static int TcpSendData(TcpSk tcp, byte[] bytes, byte[] extension = null)
         {
             Stream encryptedStream = tcp.EncryptedStream;
 
@@ -504,6 +510,10 @@ namespace MouseWithoutBorders.Class
             try
             {
                 encryptedStream.Write(bytes, 0, bytes.Length);
+                if (extension != null)
+                {
+                    encryptedStream.Write(extension, 0, extension.Length);
+                }
             }
             catch (IOException e)
             {
@@ -647,7 +657,14 @@ namespace MouseWithoutBorders.Class
             }
         }
 
-        internal int TcpSend(TcpSk tcp, DATA data)
+        /// <param name="extension">
+        /// PoC: optional raw bytes written immediately after the package on the same stream (used by
+        /// extended packages - see <see cref="ExtendedPackage"/>). Callers must hold TcpSocketsLock
+        /// (ExtendedPackage.SendOnSocket does) so nothing else is written between the package and its
+        /// extension, and must only send it to peers that understand it - an older peer would parse
+        /// the extension as more packages.
+        /// </param>
+        internal int TcpSend(TcpSk tcp, DATA data, byte[] extension = null)
         {
             PreProcessData(data.Type);
 
@@ -657,7 +674,7 @@ namespace MouseWithoutBorders.Class
             }
 
             byte[] dataAsBytes = data.Bytes;
-            int rv = TcpSendData(tcp, dataAsBytes);
+            int rv = TcpSendData(tcp, dataAsBytes, extension);
             if (rv < dataAsBytes.Length)
             {
                 Logger.Log("TcpSend error! Length of sent data is unexpected.");
@@ -1449,6 +1466,10 @@ namespace MouseWithoutBorders.Class
                                     }
 
                                     Common.SendHeartBeat(initial: true);
+
+                                    // PoC: advertise our extended protocol version on this socket. Older peers
+                                    // log one "Invalid package received!" line and otherwise ignore it.
+                                    ConnectionNegotiation.OnSocketTrusted(currentTcp);
 
                                     if (MachineStuff.MachinePool.TryFindMachineByName(remoteMachine, out MachineInf machineInfo))
                                     {

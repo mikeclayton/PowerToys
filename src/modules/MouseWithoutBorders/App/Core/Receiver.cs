@@ -57,6 +57,12 @@ internal static class Receiver
         }
         else if (package.Type is not PackageType.ClipboardText and not PackageType.ClipboardImage
 
+            // PoC: extended packages must never be skipped here - each one is followed by extension
+            // bytes that have to be read off the stream. Both of these are sent per socket, so the
+            // same machine legitimately sends one on each socket.
+            and not PackageType.ExtendedMessage
+            and not PackageType.ProtocolVersion
+
             // BEGIN: These package types are sent by TcpSend which is single direction.
             and not PackageType.Handshake and not PackageType.HandshakeAck)
         {
@@ -378,6 +384,16 @@ internal static class Receiver
                         tcp);
                 }
 
+                break;
+
+            // PoC: these are always handled, even if the package isn't for us, so the extension
+            // bytes of extended packages get consumed from the stream.
+            case PackageType.ExtendedMessage:
+                ExtendedMessaging.ReceiveChunk(package, tcp);
+                break;
+
+            case PackageType.ProtocolVersion:
+                ConnectionNegotiation.ReceiveProtocolVersion(package, tcp);
                 break;
 
             case PackageType.HideMouse:

@@ -67,6 +67,10 @@
         <None Remove="Service\**" />
   </ItemGroup>
   <ItemGroup>
+    <!-- PoC: Mouse Jump <-> MWB tunnel protocol, shared with Mouse Jump as linked source -->
+    <Compile Include="..\MouseJumpTunnel\*.cs" Link="MouseJumpTunnel\%(Filename)%(Extension)" />
+  </ItemGroup>
+  <ItemGroup>
     <Compile Update="Control\ColorBorderField.cs">
       <SubType>UserControl</SubType>
     </Compile>

@@ -253,6 +253,9 @@ namespace MouseWithoutBorders.Class
                 if (!Common.RunOnLogonDesktop)
                 {
                     StartSettingSyncThread();
+
+                    // PoC: local named pipe that Mouse Jump connects to for the Mouse Jump <-> MWB tunnel.
+                    MouseJumpTunnelServer.Start(CancellationToken.None);
                 }
 
                 Core.Helper.WndProcCounter++;
