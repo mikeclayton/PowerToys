@@ -8,6 +8,7 @@ using Microsoft.UI.Dispatching;
 using Microsoft.UI.Xaml;
 
 using MouseJump.Common.Helpers;
+using MouseJump.Common.Tunnel;
 using MouseJump.WinUI3.Helpers;
 using MouseJump.WinUI3.UI;
 
@@ -70,6 +71,10 @@ public partial class App : Application, IDisposable
                 this.TerminateApp,
                 _dispatcherQueue,
                 _cancellationTokenSource.Token);
+
+            // PoC: connect to the local Mouse Without Borders tunnel for remote jump
+            Logger.LogInfo("starting Mouse Without Borders tunnel client");
+            MouseJumpTunnel.Start(_cancellationTokenSource.Token);
 
             Logger.LogInfo("leaving App.OnLaunched");
 

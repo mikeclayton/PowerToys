@@ -329,6 +329,9 @@ internal sealed partial class PreviewWindow : Window
 
         var stopwatch = Stopwatch.StartNew();
 
+        // PoC: exercise the remote jump tunnel - every other machine's Mouse Jump replies with a pong (see logs)
+        MouseJump.Common.Tunnel.MouseJumpTunnel.BroadcastPing();
+
         // capture this first so we get an accurate mouse location
         // (in case the user moves it a few pixels while the form is rendered)
         var activatedLocation = MouseHelper.GetCursorPosition();

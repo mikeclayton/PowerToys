@@ -19,7 +19,13 @@
     </PropertyGroup>
 
     <ItemGroup>
+        <ProjectReference Include="..\..\..\common\ManagedCommon\ManagedCommon.csproj" />
         <ProjectReference Include="..\MouseJump.Models\MouseJump.Models.csproj" />
+    </ItemGroup>
+
+    <ItemGroup>
+        <!-- PoC: Mouse Jump <-> MWB tunnel protocol, shared with Mouse Without Borders as linked source -->
+        <Compile Include="..\..\MouseWithoutBorders\MouseJumpTunnel\*.cs" Link="Tunnel\Shared\%(Filename)%(Extension)" />
     </ItemGroup>
 
     <ItemGroup>
