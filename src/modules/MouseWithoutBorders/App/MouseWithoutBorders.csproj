@@ -269,4 +269,17 @@
   <PropertyGroup>
     <AllowUnsafeBlocks>True</AllowUnsafeBlocks>
   </PropertyGroup>
+
+  <PropertyGroup>
+    <!--
+      Dotnet port with style preservation - suppress analyzer rules the legacy MWB code doesn't follow:
+        CA1069 - enum values should not be duplicated (PackageType's Matrix flags)
+        SA1310 - field names should not contain underscore
+        SA1401 - fields should be private
+        SA1402 - file may only contain a single type
+        SA1649 - file name should match first type name
+      Kept after the Release <NoWarn /> above so it isn't cleared.
+    -->
+    <NoWarn>$(NoWarn);CA1069;SA1310;SA1401;SA1402;SA1649</NoWarn>
+  </PropertyGroup>
 </Project>
