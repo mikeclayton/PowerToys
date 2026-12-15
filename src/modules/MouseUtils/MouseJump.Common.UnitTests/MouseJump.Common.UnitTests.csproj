@@ -32,6 +32,7 @@
 
     <ItemGroup>
         <ProjectReference Include="..\MouseJump.Common\MouseJump.Common.csproj" />
+        <ProjectReference Include="..\MouseJump.Telemetry\MouseJump.Telemetry.csproj" />
     </ItemGroup>
 
     <ItemGroup>

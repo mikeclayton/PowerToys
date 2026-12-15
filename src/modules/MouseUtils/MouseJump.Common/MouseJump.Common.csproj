@@ -20,6 +20,7 @@
 
     <ItemGroup>
         <ProjectReference Include="..\MouseJump.Models\MouseJump.Models.csproj" />
+        <ProjectReference Include="..\MouseJump.Telemetry\MouseJump.Telemetry.csproj" />
     </ItemGroup>
 
     <ItemGroup>

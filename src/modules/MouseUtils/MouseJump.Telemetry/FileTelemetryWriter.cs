@@ -4,8 +4,6 @@
 
 using System.Text.Json;
 
-using MouseJump.Models;
-
 namespace MouseJump.Common.Telemetry;
 
 /// <summary>
