@@ -9,6 +9,7 @@ using Microsoft.VisualStudio.TestTools.UnitTesting;
 using MouseJump.Common.Blurring;
 using MouseJump.Models.Display;
 using MouseJump.Models.Drawing;
+using MouseJump.Telemetry;
 
 namespace MouseJump.Common.UnitTests.Blurring;
 
@@ -20,8 +21,9 @@ public sealed class ScreenshotBlurPipelineTests
     [TestMethod]
     public async Task ACompletedBlurIsLentByTryBorrow()
     {
+        using var telemetry = new TelemetryContext(nameof(ScreenshotBlurPipelineTests));
         var screen = ScreenshotBlurPipelineTests.CreateScreenInfo(1);
-        var pipeline = new ScreenshotBlurPipeline();
+        var pipeline = new ScreenshotBlurPipeline(telemetry);
         pipeline.SetActiveScreens([screen]);
         using var completions = ScreenshotBlurPipelineTests.TrackCompletions(pipeline);
 
@@ -41,8 +43,9 @@ public sealed class ScreenshotBlurPipelineTests
     [TestMethod]
     public async Task AFailedBlurDoesNotBlockLaterScreenshotsForTheSameScreen()
     {
+        using var telemetry = new TelemetryContext(nameof(ScreenshotBlurPipelineTests));
         var screen = ScreenshotBlurPipelineTests.CreateScreenInfo(1);
-        var pipeline = new ScreenshotBlurPipeline();
+        var pipeline = new ScreenshotBlurPipeline(telemetry);
         pipeline.SetActiveScreens([screen]);
         using var completions = ScreenshotBlurPipelineTests.TrackCompletions(pipeline);
 
@@ -61,8 +64,9 @@ public sealed class ScreenshotBlurPipelineTests
     [TestMethod]
     public async Task AFailedBlurKeepsThePreviouslyCompletedResult()
     {
+        using var telemetry = new TelemetryContext(nameof(ScreenshotBlurPipelineTests));
         var screen = ScreenshotBlurPipelineTests.CreateScreenInfo(1);
-        var pipeline = new ScreenshotBlurPipeline();
+        var pipeline = new ScreenshotBlurPipeline(telemetry);
         pipeline.SetActiveScreens([screen]);
         using var completions = ScreenshotBlurPipelineTests.TrackCompletions(pipeline);
 
@@ -81,9 +85,10 @@ public sealed class ScreenshotBlurPipelineTests
     [TestMethod]
     public async Task ACompletedBlurExpiresAfterTheClaimWindow()
     {
+        using var telemetry = new TelemetryContext(nameof(ScreenshotBlurPipelineTests));
         var screen = ScreenshotBlurPipelineTests.CreateScreenInfo(1);
         var timeProvider = new ManualTimeProvider();
-        var pipeline = new ScreenshotBlurPipeline(timeProvider);
+        var pipeline = new ScreenshotBlurPipeline(telemetry, timeProvider);
         pipeline.SetActiveScreens([screen]);
         using var completions = ScreenshotBlurPipelineTests.TrackCompletions(pipeline);
 
@@ -100,9 +105,10 @@ public sealed class ScreenshotBlurPipelineTests
     [TestMethod]
     public void AScreenshotForAnInactiveScreenIsDisposedAndIgnored()
     {
+        using var telemetry = new TelemetryContext(nameof(ScreenshotBlurPipelineTests));
         var activeScreen = ScreenshotBlurPipelineTests.CreateScreenInfo(1);
         var inactiveScreen = ScreenshotBlurPipelineTests.CreateScreenInfo(2);
-        var pipeline = new ScreenshotBlurPipeline();
+        var pipeline = new ScreenshotBlurPipeline(telemetry);
         pipeline.SetActiveScreens([activeScreen]);
 
         var screenshot = new Bitmap(4, 4);
@@ -117,9 +123,10 @@ public sealed class ScreenshotBlurPipelineTests
     [TestMethod]
     public async Task RapidSubmissionsDuringABlurOnlyKeepTheLatestAndDisposeTheRest()
     {
+        using var telemetry = new TelemetryContext(nameof(ScreenshotBlurPipelineTests));
         var screen = ScreenshotBlurPipelineTests.CreateScreenInfo(1);
         var blur = new GatedBlur();
-        var pipeline = new ScreenshotBlurPipeline(null, blur.Blur);
+        var pipeline = new ScreenshotBlurPipeline(telemetry, null, blur.Blur);
         pipeline.SetActiveScreens([screen]);
         using var completions = ScreenshotBlurPipelineTests.TrackCompletions(pipeline);
 
@@ -152,10 +159,11 @@ public sealed class ScreenshotBlurPipelineTests
     [TestMethod]
     public async Task ANewerResultReplacesAndDisposesTheOlderOne()
     {
+        using var telemetry = new TelemetryContext(nameof(ScreenshotBlurPipelineTests));
         var screen = ScreenshotBlurPipelineTests.CreateScreenInfo(1);
         var blur = new GatedBlur();
         blur.ReleaseAll();
-        var pipeline = new ScreenshotBlurPipeline(null, blur.Blur);
+        var pipeline = new ScreenshotBlurPipeline(telemetry, null, blur.Blur);
         pipeline.SetActiveScreens([screen]);
         using var completions = ScreenshotBlurPipelineTests.TrackCompletions(pipeline);
 
@@ -172,9 +180,10 @@ public sealed class ScreenshotBlurPipelineTests
     [TestMethod]
     public async Task RemovingAScreenDuringABlurDiscardsItsResultAndQueuedScreenshot()
     {
+        using var telemetry = new TelemetryContext(nameof(ScreenshotBlurPipelineTests));
         var screen = ScreenshotBlurPipelineTests.CreateScreenInfo(1);
         var blur = new GatedBlur();
-        var pipeline = new ScreenshotBlurPipeline(null, blur.Blur);
+        var pipeline = new ScreenshotBlurPipeline(telemetry, null, blur.Blur);
         pipeline.SetActiveScreens([screen]);
         using var completions = ScreenshotBlurPipelineTests.TrackCompletions(pipeline);
 
@@ -201,9 +210,10 @@ public sealed class ScreenshotBlurPipelineTests
     [TestMethod]
     public async Task AnOldBlurCannotAffectTheStateOfTheSameScreenAfterItIsRemovedAndReAdded()
     {
+        using var telemetry = new TelemetryContext(nameof(ScreenshotBlurPipelineTests));
         var screen = ScreenshotBlurPipelineTests.CreateScreenInfo(1);
         var blur = new GatedBlur();
-        var pipeline = new ScreenshotBlurPipeline(null, blur.Blur);
+        var pipeline = new ScreenshotBlurPipeline(telemetry, null, blur.Blur);
         pipeline.SetActiveScreens([screen]);
         using var completions = ScreenshotBlurPipelineTests.TrackCompletions(pipeline);
 

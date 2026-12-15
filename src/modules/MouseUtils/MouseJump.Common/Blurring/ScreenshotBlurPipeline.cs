@@ -6,6 +6,7 @@ using System.Drawing;
 
 using MouseJump.Common.Helpers;
 using MouseJump.Models.Display;
+using MouseJump.Telemetry;
 
 namespace MouseJump.Common.Blurring;
 
@@ -72,8 +73,8 @@ public sealed class ScreenshotBlurPipeline
     /// Initializes a new instance of the <see cref="ScreenshotBlurPipeline"/> class
     /// that uses the system clock to determine when a blurred image expires.
     /// </summary>
-    public ScreenshotBlurPipeline()
-        : this(TimeProvider.System, ScreenshotBlurPipeline.CreateBlurredCopy)
+    public ScreenshotBlurPipeline(TelemetryContext telemetry)
+        : this(telemetry, TimeProvider.System, ScreenshotBlurPipeline.CreateBlurredCopy)
     {
     }
 
@@ -83,8 +84,8 @@ public sealed class ScreenshotBlurPipeline
     /// Can be used with a fake or mock TimerProvider in unit tests to test image
     /// expiry behaviour without waiting for real time to pass.
     /// </summary>
-    public ScreenshotBlurPipeline(TimeProvider timeProvider)
-        : this(timeProvider, ScreenshotBlurPipeline.CreateBlurredCopy)
+    public ScreenshotBlurPipeline(TelemetryContext telemetry, TimeProvider timeProvider)
+        : this(telemetry, timeProvider, ScreenshotBlurPipeline.CreateBlurredCopy)
     {
     }
 
@@ -97,8 +98,9 @@ public sealed class ScreenshotBlurPipeline
     /// difficult-to-orchestrate race conditions and timing edge cases. It's
     /// "internal" and not used in production code.
     /// </summary>
-    internal ScreenshotBlurPipeline(TimeProvider? timeProvider, Func<Bitmap, Bitmap> blur)
+    internal ScreenshotBlurPipeline(TelemetryContext telemetry, TimeProvider? timeProvider, Func<Bitmap, Bitmap> blur)
     {
+        this.Telemetry = telemetry ?? throw new ArgumentNullException(nameof(telemetry));
         this.TimeProvider = timeProvider ?? TimeProvider.System;
         this.Blur = blur ?? throw new ArgumentNullException(nameof(blur));
     }
@@ -140,15 +142,14 @@ public sealed class ScreenshotBlurPipeline
     /// </remarks>
     internal event Action<ScreenInfo>? BlurCompleted;
 
-    /// <remarks>
-    /// <see cref="global::MouseJump.Telemetry.Telemetry.Current"/>, renamed here because
-    /// "Telemetry" (the class) collides with the sibling <c>MouseJump.Telemetry</c>
-    /// namespace - a plain <c>using</c> can't fix this (enclosing-namespace lookup wins over
-    /// using-aliases for a name reachable that way), so this avoids needing every call site
-    /// below to fully-qualify it instead.
-    /// </remarks>
-    private static global::MouseJump.Telemetry.TelemetryContext CurrentTelemetry
-        => global::MouseJump.Telemetry.Telemetry.Current;
+    /// <summary>
+    /// Gets the context this pipeline records its telemetry (blur timings, cache hits and
+    /// misses, failures) to.
+    /// </summary>
+    private TelemetryContext Telemetry
+    {
+        get;
+    }
 
     /// <summary>
     /// Updates the collection of screens we're tracking screenshots for. Any
@@ -211,7 +212,7 @@ public sealed class ScreenshotBlurPipeline
                 return;
             }
 
-            ScreenshotBlurPipeline.CurrentTelemetry.WriteEvent(new { handle = screenInfo.Handle }, "screenshotBlurQueued");
+            this.Telemetry.WriteEvent(new { handle = screenInfo.Handle }, "screenshotBlurQueued");
 
             if (state.BlurInProgress)
             {
@@ -259,7 +260,7 @@ public sealed class ScreenshotBlurPipeline
         {
             if (!this.screens.TryGetValue(screenInfo.Handle, out var state))
             {
-                ScreenshotBlurPipeline.CurrentTelemetry.WriteEvent(new { handle = screenInfo.Handle }, "blurRequestedNotFound");
+                this.Telemetry.WriteEvent(new { handle = screenInfo.Handle }, "blurRequestedNotFound");
                 return false;
             }
 
@@ -267,7 +268,7 @@ public sealed class ScreenshotBlurPipeline
             {
                 if (this.TimeProvider.GetUtcNow() - state.DoneAt <= ScreenshotBlurPipeline.ClaimWindow)
                 {
-                    ScreenshotBlurPipeline.CurrentTelemetry.WriteEvent(new { handle = screenInfo.Handle }, "blurRequestedFound");
+                    this.Telemetry.WriteEvent(new { handle = screenInfo.Handle }, "blurRequestedFound");
                     action(state.Done);
                     return true;
                 }
@@ -279,7 +280,7 @@ public sealed class ScreenshotBlurPipeline
             var operation = (state.BlurInProgress || state.Todo is not null)
                 ? "blurRequestedNotComplete"
                 : "blurRequestedNotFound";
-            ScreenshotBlurPipeline.CurrentTelemetry.WriteEvent(new { handle = screenInfo.Handle }, operation);
+            this.Telemetry.WriteEvent(new { handle = screenInfo.Handle }, operation);
             return false;
         }
     }
@@ -301,7 +302,7 @@ public sealed class ScreenshotBlurPipeline
         Bitmap? blurredImage = null;
         try
         {
-            using (ScreenshotBlurPipeline.CurrentTelemetry.BeginTimer(new { }, "CreateBlurredCopy"))
+            using (this.Telemetry.BeginTimer(new { }, "CreateBlurredCopy"))
             using (image)
             {
                 blurredImage = this.Blur(image);
@@ -313,7 +314,7 @@ public sealed class ScreenshotBlurPipeline
             // silently swallowed *and* leave BlurInProgress stuck on - every later screenshot
             // for this screen would then sit in "todo" forever. instead, treat a failed blur as
             // "no result": keep whatever "done" already holds, and carry on to the next "todo"
-            ScreenshotBlurPipeline.CurrentTelemetry.WriteEvent(new { handle = screenInfo.Handle, error = ex.Message }, "screenshotBlurFailed");
+            this.Telemetry.WriteEvent(new { handle = screenInfo.Handle, error = ex.Message }, "screenshotBlurFailed");
         }
 
         try

@@ -14,17 +14,19 @@ namespace MouseJump.Telemetry;
 /// (<see cref="BeginScope"/>) attach key-value pairs that every timer and event
 /// inside them inherits. Has negligible performance impact until <see cref="Start"/>
 /// is called. Implemented as a plain instance class so it's easy to construct more
-/// than one (e.g. in tests). See <see cref="Telemetry"/> for a process-wide static
-/// instance that can be accessed without the need to use dependency injection or
-/// weave an instance through the call hierarchy.
+/// than one (e.g. in tests).
 /// </summary>
 /// <remarks>
+/// Passing the context around explicitly doesn't lose any nesting - parent/child relationships
+/// between timers come from <see cref="Activity.Current"/>, which flows across async calls on
+/// its own regardless of how the context itself reaches each call site.
+///
 /// Built on <see cref="System.Diagnostics.Activity"/>, which provides the async context flow,
 /// nesting and no-op path when nothing is listening, so only a thin adapter is bespoke. This is
 /// local diagnostic output for development, not PowerToys product telemetry, and is disabled
 /// by default.
 /// </remarks>
-public sealed class TelemetryContext
+public sealed class TelemetryContext : IDisposable
 {
     /// <summary>
     /// Tag name distinguishing <see cref="BeginScope"/>/<see cref="BeginTimer"/>/<see cref="WriteEvent"/>
@@ -37,18 +39,16 @@ public sealed class TelemetryContext
 
     private TelemetryAdapter? adapter;
 
-    private TelemetryContext(ActivitySource activitySource)
-    {
-        this.activitySource = activitySource;
-    }
-
     /// <summary>
-    /// Creates a new <see cref="TelemetryContext"/> backed by its own <see cref="ActivitySource"/>
-    /// named <paramref name="sourceName"/> - call <see cref="Start"/> to actually route anything
-    /// it records anywhere.
+    /// Initializes a new instance of the <see cref="TelemetryContext"/> class, backed by its own
+    /// <see cref="ActivitySource"/> named <paramref name="sourceName"/> - call <see cref="Start"/>
+    /// to actually route anything it records anywhere.
     /// </summary>
-    public static TelemetryContext Create(string sourceName)
-        => new(new ActivitySource(sourceName));
+    public TelemetryContext(string sourceName)
+    {
+        ArgumentException.ThrowIfNullOrEmpty(sourceName);
+        this.activitySource = new ActivitySource(sourceName);
+    }
 
     /// <summary>
     /// Starts routing everything this context records to <paramref name="writer"/>. Safe to call
@@ -102,6 +102,17 @@ public sealed class TelemetryContext
         var adapter = this.adapter;
         this.adapter = null;
         adapter?.Dispose();
+    }
+
+    /// <summary>
+    /// Stops routing anywhere (see <see cref="Stop"/>, so queued records are flushed first) and
+    /// releases the underlying <see cref="ActivitySource"/>. Whoever created the context owns it
+    /// and disposes it - code it's merely passed to just uses it.
+    /// </summary>
+    public void Dispose()
+    {
+        this.Stop();
+        this.activitySource.Dispose();
     }
 
     /// <summary>

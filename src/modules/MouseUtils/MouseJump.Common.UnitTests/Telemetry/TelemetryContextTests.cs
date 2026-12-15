@@ -21,7 +21,7 @@ public sealed class TelemetryContextTests
     [TestMethod]
     public void AScopeWritesNoRecordOfItsOwnButItsPropertiesReachRecordsInsideIt()
     {
-        var telemetry = TelemetryContextTests.CreateContext();
+        using var telemetry = new TelemetryContext(nameof(TelemetryContextTests));
         var writer = new InMemoryTelemetryWriter();
         telemetry.Start(writer);
 
@@ -42,7 +42,7 @@ public sealed class TelemetryContextTests
     [TestMethod]
     public void AnInnerScopesPropertyWinsOverAnOuterScopesOnKeyCollision()
     {
-        var telemetry = TelemetryContextTests.CreateContext();
+        using var telemetry = new TelemetryContext(nameof(TelemetryContextTests));
         var writer = new InMemoryTelemetryWriter();
         telemetry.Start(writer);
 
@@ -62,7 +62,7 @@ public sealed class TelemetryContextTests
     [TestMethod]
     public void RecordsReachTheWriterInTheOrderTheyWereRecorded()
     {
-        var telemetry = TelemetryContextTests.CreateContext();
+        using var telemetry = new TelemetryContext(nameof(TelemetryContextTests));
         var writer = new InMemoryTelemetryWriter();
         telemetry.Start(writer);
 
@@ -83,7 +83,7 @@ public sealed class TelemetryContextTests
     [TestMethod]
     public void AFlushWhilePausedWaitsForResumeAndNothingIsWrittenMeanwhile()
     {
-        var telemetry = TelemetryContextTests.CreateContext();
+        using var telemetry = new TelemetryContext(nameof(TelemetryContextTests));
         var writer = new InMemoryTelemetryWriter();
         telemetry.Start(writer);
 
@@ -109,7 +109,7 @@ public sealed class TelemetryContextTests
         const int threadCount = 8;
         const int eventsPerThread = 200;
 
-        var telemetry = TelemetryContextTests.CreateContext();
+        using var telemetry = new TelemetryContext(nameof(TelemetryContextTests));
         var writer = new InMemoryTelemetryWriter();
         telemetry.Start(writer);
 
@@ -143,7 +143,7 @@ public sealed class TelemetryContextTests
     [TestMethod]
     public void AWriterExceptionOnlyLosesThatRecordAndDoesNotStopLaterOnes()
     {
-        var telemetry = TelemetryContextTests.CreateContext();
+        using var telemetry = new TelemetryContext(nameof(TelemetryContextTests));
         var writer = new FailingTelemetryWriter(failOperation: "badEvent");
         telemetry.Start(writer);
 
@@ -163,7 +163,7 @@ public sealed class TelemetryContextTests
     [TestMethod]
     public void AStopWhoseFinalWriterFlushFailsStillLeavesTheContextUsable()
     {
-        var telemetry = TelemetryContextTests.CreateContext();
+        using var telemetry = new TelemetryContext(nameof(TelemetryContextTests));
         telemetry.Start(new FlushFailingTelemetryWriter());
         telemetry.WriteEvent(new { }, "eventBeforeStop");
 
@@ -188,7 +188,7 @@ public sealed class TelemetryContextTests
     [TestMethod]
     public void PauseDoesNotReturnUntilAWriteInProgressHasFinished()
     {
-        var telemetry = TelemetryContextTests.CreateContext();
+        using var telemetry = new TelemetryContext(nameof(TelemetryContextTests));
         var writer = new ControllableTelemetryWriter { BlockWrites = true };
         telemetry.Start(writer);
 
@@ -210,7 +210,7 @@ public sealed class TelemetryContextTests
     [TestMethod]
     public void AWriteCannotStartWhileTheWriterIsFlushing()
     {
-        var telemetry = TelemetryContextTests.CreateContext();
+        using var telemetry = new TelemetryContext(nameof(TelemetryContextTests));
         var writer = new ControllableTelemetryWriter { BlockFlushes = true };
         telemetry.Start(writer);
 
@@ -233,7 +233,7 @@ public sealed class TelemetryContextTests
     [TestMethod]
     public void StoppingWhilePausedStillWritesEverythingQueued()
     {
-        var telemetry = TelemetryContextTests.CreateContext();
+        using var telemetry = new TelemetryContext(nameof(TelemetryContextTests));
         var writer = new InMemoryTelemetryWriter();
         telemetry.Start(writer);
 
@@ -243,12 +243,6 @@ public sealed class TelemetryContextTests
 
         Assert.AreEqual("pausedEvent", writer.Records.Single().Operation);
     }
-
-    /// <summary>
-    /// A uniquely-named source, so no other test's listener can see (or add to) these records.
-    /// </summary>
-    private static TelemetryContext CreateContext()
-        => TelemetryContext.Create($"{nameof(TelemetryContextTests)}.{Guid.NewGuid()}");
 
     private static void WithinTimeout(Action action)
     {
