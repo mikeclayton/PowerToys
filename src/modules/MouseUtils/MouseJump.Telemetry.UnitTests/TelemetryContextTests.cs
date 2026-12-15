@@ -4,9 +4,7 @@
 
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 
-using MouseJump.Telemetry;
-
-namespace MouseJump.Common.UnitTests.Telemetry;
+namespace MouseJump.Telemetry.UnitTests;
 
 [TestClass]
 public sealed class TelemetryContextTests
