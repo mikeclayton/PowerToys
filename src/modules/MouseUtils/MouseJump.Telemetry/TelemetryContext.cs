@@ -69,7 +69,7 @@ public sealed class TelemetryContext : IDisposable
     /// want the guarantee without also stopping collection, e.g. before inspecting an
     /// <see cref="InMemoryTelemetryWriter"/>'s <see cref="InMemoryTelemetryWriter.Records"/> mid-test.
     /// </summary>
-    public void Flush()
+    internal void Flush()
         => this.adapter?.Flush();
 
     /// <summary>
@@ -122,7 +122,7 @@ public sealed class TelemetryContext : IDisposable
     /// <c>BeginScope(new { activation = id })</c> so every timer/event inside it automatically
     /// carries that, without threading it through every method signature.
     /// </summary>
-    public TelemetryScope BeginScope(object properties, [CallerMemberName] string caller = "")
+    internal TelemetryScope BeginScope(object properties, [CallerMemberName] string caller = "")
     {
         var activity = this.activitySource.StartActivity(caller);
         TelemetryContext.ApplyProperties(activity, properties);

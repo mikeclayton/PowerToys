@@ -5,12 +5,15 @@
 namespace MouseJump.Telemetry;
 
 /// <summary>
-/// Discards every <see cref="TelemetryRecord"/> it's given - the writer <see cref="Telemetry.Current"/>
-/// falls back to when nothing has called <see cref="TelemetryContext.Start"/>, so touching
-/// <see cref="Telemetry.Current"/> is always safe even before (or without) any real writer being
-/// wired up.
+/// Discards every <see cref="TelemetryRecord"/> it's given - for a <see cref="TelemetryContext"/>
+/// that has to be started but shouldn't record anything.
 /// </summary>
-public sealed class NullTelemetryWriter : ITelemetryWriter
+/// <remarks>
+/// Rarely needed - a <see cref="TelemetryContext"/> that's never had
+/// <see cref="TelemetryContext.Start"/> called is already a genuinely free no-op (no listener,
+/// no activities), which is cheaper than starting one with this writer.
+/// </remarks>
+internal sealed class NullTelemetryWriter : ITelemetryWriter
 {
     public static readonly NullTelemetryWriter Instance = new();
 

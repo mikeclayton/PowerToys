@@ -89,7 +89,7 @@ internal sealed class TelemetryAdapter : IDisposable
         });
     }
 
-    public static TelemetryAdapter Start(ActivitySource activitySource, ITelemetryWriter writer)
+    internal static TelemetryAdapter Start(ActivitySource activitySource, ITelemetryWriter writer)
         => new(activitySource, writer);
 
     /// <summary>
@@ -98,7 +98,7 @@ internal sealed class TelemetryAdapter : IDisposable
     /// <see cref="TelemetryScope"/>/<see cref="TelemetryContext.WriteEvent"/> still fires and
     /// queues normally, just backing up in the channel instead of reaching the writer. Idempotent.
     /// </summary>
-    public void PauseWriting()
+    internal void PauseWriting()
     {
         lock (this.pauseLock)
         {
@@ -114,7 +114,7 @@ internal sealed class TelemetryAdapter : IDisposable
     /// Undoes <see cref="PauseWriting"/> - the consumer resumes draining whatever backed up while
     /// paused. Idempotent.
     /// </summary>
-    public void ResumeWriting()
+    internal void ResumeWriting()
     {
         lock (this.pauseLock)
         {
@@ -132,7 +132,7 @@ internal sealed class TelemetryAdapter : IDisposable
     /// afterwards. If writing is currently paused, this blocks until <see cref="ResumeWriting"/>
     /// is called - flushing "nothing has been written yet" isn't a coherent thing to wait for.
     /// </summary>
-    public void Flush()
+    internal void Flush()
     {
         var signal = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
         _ = this.channel.Writer.TryWrite(() => signal.SetResult());
