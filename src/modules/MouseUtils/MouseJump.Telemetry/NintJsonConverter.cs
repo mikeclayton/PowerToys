@@ -5,7 +5,7 @@
 using System.Text.Json;
 using System.Text.Json.Serialization;
 
-namespace MouseJump.Common.Telemetry;
+namespace MouseJump.Telemetry;
 
 internal sealed class NintJsonConverter : JsonConverter<nint>
 {

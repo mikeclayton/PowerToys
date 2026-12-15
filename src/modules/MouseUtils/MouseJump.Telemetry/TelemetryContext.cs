@@ -5,7 +5,7 @@
 using System.Diagnostics;
 using System.Runtime.CompilerServices;
 
-namespace MouseJump.Common.Telemetry;
+namespace MouseJump.Telemetry;
 
 /// <summary>
 /// Provides lightweight, opt-in diagnostic telemetry - timers (<see cref="BeginTimer"/>)

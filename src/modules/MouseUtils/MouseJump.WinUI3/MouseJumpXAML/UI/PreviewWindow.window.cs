@@ -20,7 +20,7 @@ using MouseJump.WinUI3.Win32Gen;
 
 using Windows.Graphics;
 
-using AppTelemetry = MouseJump.Common.Telemetry.Telemetry;
+using AppTelemetry = MouseJump.Telemetry.Telemetry;
 
 namespace MouseJump.WinUI3.UI;
 

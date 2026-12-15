@@ -4,7 +4,7 @@
 
 using System.Diagnostics;
 
-namespace MouseJump.Common.Telemetry;
+namespace MouseJump.Telemetry;
 
 /// <summary>
 /// A measured span opened via <see cref="TelemetryContext.BeginTimer"/> - on Dispose, the

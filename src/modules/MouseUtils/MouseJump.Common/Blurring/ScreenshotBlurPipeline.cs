@@ -141,14 +141,14 @@ public sealed class ScreenshotBlurPipeline
     internal event Action<ScreenInfo>? BlurCompleted;
 
     /// <remarks>
-    /// <see cref="global::MouseJump.Common.Telemetry.Telemetry.Current"/>, renamed here because
-    /// "Telemetry" (the class) collides with the sibling <c>MouseJump.Common.Telemetry</c>
+    /// <see cref="global::MouseJump.Telemetry.Telemetry.Current"/>, renamed here because
+    /// "Telemetry" (the class) collides with the sibling <c>MouseJump.Telemetry</c>
     /// namespace - a plain <c>using</c> can't fix this (enclosing-namespace lookup wins over
     /// using-aliases for a name reachable that way), so this avoids needing every call site
     /// below to fully-qualify it instead.
     /// </remarks>
-    private static global::MouseJump.Common.Telemetry.TelemetryContext CurrentTelemetry
-        => global::MouseJump.Common.Telemetry.Telemetry.Current;
+    private static global::MouseJump.Telemetry.TelemetryContext CurrentTelemetry
+        => global::MouseJump.Telemetry.Telemetry.Current;
 
     /// <summary>
     /// Updates the collection of screens we're tracking screenshots for. Any

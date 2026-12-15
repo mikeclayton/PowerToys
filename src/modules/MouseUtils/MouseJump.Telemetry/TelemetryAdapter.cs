@@ -5,7 +5,7 @@
 using System.Diagnostics;
 using System.Threading.Channels;
 
-namespace MouseJump.Common.Telemetry;
+namespace MouseJump.Telemetry;
 
 /// <summary>
 /// Bridges a <see cref="TelemetryContext"/>'s recorded <see cref="Activity"/> instances to an

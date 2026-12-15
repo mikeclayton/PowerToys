@@ -4,7 +4,7 @@
 
 using System.Diagnostics;
 
-namespace MouseJump.Common.Telemetry;
+namespace MouseJump.Telemetry;
 
 /// <summary>
 /// A pure ambient-context scope opened via <see cref="TelemetryContext.BeginScope"/> - carries

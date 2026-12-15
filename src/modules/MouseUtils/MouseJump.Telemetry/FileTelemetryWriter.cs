@@ -4,7 +4,7 @@
 
 using System.Text.Json;
 
-namespace MouseJump.Common.Telemetry;
+namespace MouseJump.Telemetry;
 
 /// <summary>
 /// Writes each <see cref="TelemetryRecord"/> as one JSON Lines record to a file. No buffering,
