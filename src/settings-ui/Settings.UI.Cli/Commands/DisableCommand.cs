@@ -14,14 +14,10 @@ internal sealed class DisableCommand : Command
     public DisableCommand()
         : base("disable", "Disable a PowerToys module")
     {
-        var moduleArg = new Argument<string>("module", "Module name (e.g. AlwaysOnTop, FancyZones)");
-        AddArgument(moduleArg);
+        var moduleArg = new Argument<string>("module") { Description = "Module name (e.g. AlwaysOnTop, FancyZones)" };
+        Arguments.Add(moduleArg);
 
-        this.SetHandler(context =>
-        {
-            var module = context.ParseResult.GetValueForArgument(moduleArg);
-            context.ExitCode = Execute(module);
-        });
+        SetAction(parseResult => Execute(parseResult.GetValue(moduleArg)!));
     }
 
     private static int Execute(string module)
@@ -29,7 +25,7 @@ internal sealed class DisableCommand : Command
         try
         {
             var moduleStatus = SettingsCliHelper.SetModuleEnabled(module, enabled: false);
-            Console.WriteLine($"Module '{moduleStatus.ModuleName}' is saved as Disabled. Start PowerToys to apply the module state.");
+            Console.WriteLine(SettingsCliHelper.GetModuleUpdateMessage(moduleStatus));
             return 0;
         }
         catch (Exception ex)
